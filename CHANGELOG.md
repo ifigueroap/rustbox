@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.6](https://github.com/ifigueroap/rustbox/compare/v0.15.5...v0.15.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* stop the app freezing when the open service is disabled ([#75](https://github.com/ifigueroap/rustbox/issues/75)) ([2a4f831](https://github.com/ifigueroap/rustbox/commit/2a4f83146e6681c925c400388465786054f2dfdc))
+
 ## [0.15.5](https://github.com/ifigueroap/rustbox/compare/v0.15.4...v0.15.5) (2026-12-04)
 
 

@@ -3176,7 +3176,7 @@ dependencies = [
 
 [[package]]
 name = "rustbox"
-version = "0.15.5" # x-release-please-version
+version = "0.15.6" # x-release-please-version
 dependencies = [
  "auto-launch",
  "block2",
