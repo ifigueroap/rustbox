@@ -18,6 +18,7 @@ fn main() {
             "set_service_notify_in_dnd",
             "set_hibernation_settings",
             "set_service_never_hibernate",
+            "set_service_disabled",
             "set_service_permission",
             "answer_permission",
             "set_do_not_disturb",
