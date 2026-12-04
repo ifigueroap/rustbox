@@ -393,7 +393,7 @@ fn set_workspace_rail_hidden(app: tauri::AppHandle, hidden: bool) -> Result<Snap
 }
 
 #[tauri::command]
-fn apply_service_shortcut(
+async fn apply_service_shortcut(
     app: tauri::AppHandle,
     key: String,
     ctrl: bool,
@@ -440,7 +440,7 @@ fn reset_service_zoom(app: tauri::AppHandle, id: String) -> Result<Snapshot, Str
 }
 
 #[tauri::command]
-fn reload_service(app: tauri::AppHandle, id: String) -> Result<Snapshot, String> {
+async fn reload_service(app: tauri::AppHandle, id: String) -> Result<Snapshot, String> {
     services::reload_service(&app, &id)?;
     Ok(services::snapshot(&app))
 }
@@ -938,7 +938,7 @@ fn set_service_never_hibernate(
 }
 
 #[tauri::command]
-fn set_service_disabled(
+async fn set_service_disabled(
     app: tauri::AppHandle,
     id: String,
     disabled: bool,
