@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-service-disabled"
+description = "Enables the set_service_disabled command without any pre-configured scope."
+commands.allow = ["set_service_disabled"]
+
+[[permission]]
+identifier = "deny-set-service-disabled"
+description = "Denies the set_service_disabled command without any pre-configured scope."
+commands.deny = ["set_service_disabled"]

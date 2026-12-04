@@ -20,6 +20,7 @@
     "allow-set-service-notify-in-dnd",
     "allow-set-hibernation-settings",
     "allow-set-service-never-hibernate",
+    "allow-set-service-disabled",
     "allow-set-service-permission",
     "allow-answer-permission",
     "allow-set-do-not-disturb",
