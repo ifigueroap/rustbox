@@ -40,6 +40,9 @@ jobs:
       - name: Check app versions and release-please markers
         run: node scripts/check-release-versions.mjs
 
+      - name: Tauri commands are registered, declared and granted
+        run: node scripts/check-tauri-commands.mjs
+
   pkgbuild:
     name: Arch recipe
     runs-on: ubuntu-latest
