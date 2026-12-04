@@ -83,3 +83,24 @@ jobs:
           grep -q 'https://github.com/ifigueroap/rustbox/releases/latest/download/PKGBUILD-bin' README.md
           grep -q 'curl -fsSL -o PKGBUILD' README.md
           grep -q 'makepkg -si' README.md
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      # tsc type-checks the shell before Vite bundles it.
+      - name: Build
+        run: npm run build
