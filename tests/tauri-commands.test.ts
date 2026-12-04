@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { findProblems, handlerCommands, manifestCommands, readRepo } from "../scripts/check-tauri-commands.mjs";
+import {
+  commandDefinitions,
+  findProblems,
+  handlerCommands,
+  manifestCommands,
+  readRepo,
+  syncWebviewCreators,
+} from "../scripts/check-tauri-commands.mjs";
 
 const wired = () => ({
   handlers: ["get_state", "set_service_disabled"],
@@ -61,6 +68,44 @@ describe("Tauri command ACL wiring", () => {
     expect(manifestCommands('AppManifest::new().commands(&[\n  "get_state",\n  "export_config",\n])')).toEqual([
       "get_state",
       "export_config",
+    ]);
+  });
+
+  it("requires commands that can create a webview to be async", () => {
+    const source = `
+#[tauri::command]
+fn set_service_disabled(app: tauri::AppHandle, id: String, disabled: bool) -> Result<Snapshot, String> {
+    services::set_service_disabled(&app, &id, disabled)?;
+    Ok(services::snapshot(&app))
+}
+
+#[tauri::command]
+async fn set_active_service(app: tauri::AppHandle, id: Option<String>) -> Result<Snapshot, String> {
+    services::set_active(&app, id)?;
+    Ok(services::snapshot(&app))
+}
+
+#[tauri::command]
+fn remove_workspace(app: tauri::AppHandle) -> Result<Snapshot, String> {
+    services::set_active(&app, None)?;
+    Ok(services::snapshot(&app))
+}
+
+#[tauri::command]
+pub fn open_by_id(app: tauri::AppHandle, id: Option<String>) -> Result<(), String> {
+    services::set_active(&app, id)
+}
+`;
+    const definitions = commandDefinitions(source);
+    expect(definitions.map(({ name, isAsync }) => [name, isAsync])).toEqual([
+      ["set_service_disabled", false],
+      ["set_active_service", true],
+      ["remove_workspace", false],
+      ["open_by_id", false],
+    ]);
+    expect(syncWebviewCreators(definitions)).toEqual([
+      "set_service_disabled: sync command calls services::set_service_disabled, which can create a webview; make it `async fn` or it deadlocks on Windows",
+      "open_by_id: sync command calls services::set_active, which can create a webview; make it `async fn` or it deadlocks on Windows",
     ]);
   });
 });

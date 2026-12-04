@@ -18,7 +18,7 @@ wired in **four** places:
 | 4 | `src-tauri/capabilities/*.json` | `"allow-<name-with-dashes>"` in the capability of the webview that calls it |
 
 `node scripts/check-tauri-commands.mjs` checks all four, plus every call site
-(see below). It runs in the PR workflow (`versions` job) and in
+(see below) and that commands able to create a webview are `async`. It runs in the PR workflow (`versions` job) and in
 `tests/tauri-commands.test.ts`. Run it before you call the work done.
 
 ## Which capability
@@ -38,6 +38,15 @@ wired in **four** places:
    (`services.rs`, `hibernate.rs`, `dnd_schedule.rs`, ...) and keep the `lib.rs` wrapper thin. Call
    `tray::sync(&app)` when the tray menu depends on what changed. Return an error string
    for anything the user should see (`"service not found"`); never `unwrap` on input.
+   **Make it `async fn` if it can create a webview.** A sync command runs inline on
+   the main thread inside the IPC callback. On Windows, creating a WebView2 there
+   (`ensure_webview`, or `set_active(Some(..))` on a service with no live webview,
+   e.g. hibernated) deadlocks the whole app: the shell stops responding and only a
+   kill recovers it. This is how v0.15.5 froze on *Disable*. The check reports a
+   sync command calling anything in `WEBVIEW_CREATING`
+   (`scripts/check-tauri-commands.mjs`); add to that list when a new path reaches
+   `ensure_webview`. Deferring through `app.run_on_main_thread` is also safe
+   (`forward_notification` does this). `set_active(.., None)` only hides and is fine.
 2. **Register** it in `generate_handler!`, using a module path if it lives in another
    module (`backup_commands::export_config`).
 3. **Manifest**: add `"<name>"` to `src-tauri/build.rs`.

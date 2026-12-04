@@ -17,6 +17,23 @@ export const CALLERS = [
   },
 ];
 
+// services:: functions that can create a service webview, directly or through
+// set_active(Some(..)). On Windows, creating a WebView2 from a sync command
+// (run inline on the main thread inside the IPC callback) deadlocks the whole
+// app, so any command calling one of these must be `async`. Keep this list in
+// step with services.rs when a new path reaches ensure_webview.
+export const WEBVIEW_CREATING = [
+  "ensure_webview",
+  "set_active",
+  "recreate_if_active",
+  "reload_service",
+  "apply_shortcut",
+  "set_service_disabled",
+  "maintain_service",
+  "set_spellcheck",
+  "load_background_services",
+];
+
 export const permissionId = (command) => `allow-${command.replaceAll("_", "-")}`;
 
 export function handlerCommands(libRs) {
@@ -35,6 +52,31 @@ export function manifestCommands(buildRs) {
   return [...block.matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
 }
 
+/** Each `#[tauri::command]` fn in a Rust source: its name, whether it is
+ * async, and its body (up to the closing brace at column 0). */
+export function commandDefinitions(source) {
+  return [
+    ...source.matchAll(/#\[tauri::command\]\s*(?:pub(?:\(crate\))? )?(async )?fn (\w+)[\s\S]*?\{([\s\S]*?)\n\}/g),
+  ].map(([, isAsync, name, body]) => ({ name, isAsync: Boolean(isAsync), body }));
+}
+
+/** Sync commands that call a webview-creating services:: function. A call to
+ * `set_active(.., None)` only hides webviews and is allowed. */
+export function syncWebviewCreators(definitions) {
+  const problems = [];
+  for (const { name, isAsync, body } of definitions) {
+    if (isAsync) continue;
+    for (const [call, callee] of body.matchAll(/services::(\w+)\([^)]*\)/g)) {
+      if (!WEBVIEW_CREATING.includes(callee)) continue;
+      if (callee === "set_active" && /,\s*None\s*\)$/.test(call)) continue;
+      problems.push(
+        `${name}: sync command calls services::${callee}, which can create a webview; make it \`async fn\` or it deadlocks on Windows`,
+      );
+    }
+  }
+  return problems;
+}
+
 /**
  * @param {{
  *   handlers: string[],
@@ -42,11 +84,12 @@ export function manifestCommands(buildRs) {
  *   permissionFiles: string[],
  *   capabilities: Record<string, string[]>,
  *   callers: { capability: string, source: string, text: string }[],
+ *   commands?: { name: string, isAsync: boolean, body: string }[],
  * }} input
  * @returns {string[]} problems, empty when everything is wired
  */
-export function findProblems({ handlers, manifest, permissionFiles, capabilities, callers }) {
-  const problems = [];
+export function findProblems({ handlers, manifest, permissionFiles, capabilities, callers, commands = [] }) {
+  const problems = [...syncWebviewCreators(commands)];
   const handlerSet = new Set(handlers);
   const manifestSet = new Set(manifest);
   const files = new Set(permissionFiles);
@@ -125,7 +168,13 @@ export function readRepo(root) {
       })),
     ),
   );
+  const rustDir = path.join(root, "src-tauri/src");
+  const commands = fs
+    .readdirSync(rustDir)
+    .filter((file) => file.endsWith(".rs"))
+    .flatMap((file) => commandDefinitions(fs.readFileSync(path.join(rustDir, file), "utf8")));
   return {
+    commands,
     handlers: handlerCommands(read("src-tauri/src/lib.rs")),
     manifest: manifestCommands(read("src-tauri/build.rs")),
     permissionFiles: fs
