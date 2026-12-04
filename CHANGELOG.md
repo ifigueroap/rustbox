@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.5](https://github.com/ifigueroap/rustbox/compare/v0.15.4...v0.15.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* allow the shell to disable services ([#73](https://github.com/ifigueroap/rustbox/issues/73)) ([ff97f2f](https://github.com/ifigueroap/rustbox/commit/ff97f2f40c08c5b936eefd5b5a7293ee5ff84cc6))
+
 ## [0.15.4](https://github.com/ifigueroap/rustbox/compare/v0.15.3...v0.15.4) (2026-11-25)
 
 
