@@ -461,11 +461,12 @@ mod windows {
     use crate::config::PermissionKind;
     use tauri::AppHandle;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_PERMISSION_KIND_CAMERA, COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ,
-        COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION, COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
-        COREWEBVIEW2_PERMISSION_STATE_ALLOW, COREWEBVIEW2_PERMISSION_STATE_DENY, ICoreWebView2_27,
-        ICoreWebView2Deferral, ICoreWebView2PermissionRequestedEventArgs,
-        ICoreWebView2PermissionRequestedEventArgs3, ICoreWebView2ScreenCaptureStartingEventArgs,
+        COREWEBVIEW2_PERMISSION_KIND_AUTOPLAY, COREWEBVIEW2_PERMISSION_KIND_CAMERA,
+        COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ, COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION,
+        COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+        COREWEBVIEW2_PERMISSION_STATE_DENY, ICoreWebView2_27, ICoreWebView2Deferral,
+        ICoreWebView2PermissionRequestedEventArgs, ICoreWebView2PermissionRequestedEventArgs3,
+        ICoreWebView2ScreenCaptureStartingEventArgs,
     };
     use webview2_com::{PermissionRequestedEventHandler, ScreenCaptureStartingEventHandler};
 
@@ -591,7 +592,21 @@ mod windows {
             k if k == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ => {
                 (PermissionKind::Clipboard, false, false)
             }
-            _ => {
+            // Playing audio or video without a click is not a privacy grant, and
+            // wry already launches every WebView2 with
+            // --autoplay-policy=no-user-gesture-required. Denying it makes
+            // media a page starts on its own (a Discord stream tile, a
+            // call's remote video) refuse to play while voice still works.
+            k if k == COREWEBVIEW2_PERMISSION_KIND_AUTOPLAY => {
+                let _ = unsafe { args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW) };
+                return;
+            }
+            other => {
+                // Numeric kind only: no URL or page data in the log.
+                eprintln!(
+                    "rustbox: denied unsupported WebView2 permission kind {}",
+                    other.0
+                );
                 let _ = unsafe { args.SetState(COREWEBVIEW2_PERMISSION_STATE_DENY) };
                 return;
             }
