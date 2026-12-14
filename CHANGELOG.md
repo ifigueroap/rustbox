@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.7](https://github.com/ifigueroap/rustbox/compare/v0.15.6...v0.15.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* allow autoplay permission in Windows service webviews ([#77](https://github.com/ifigueroap/rustbox/issues/77)) ([45087a7](https://github.com/ifigueroap/rustbox/commit/45087a711c178d4f4d22e8f6aa1fd131c35dc4f6))
+
 ## [0.15.6](https://github.com/ifigueroap/rustbox/compare/v0.15.5...v0.15.6) (2026-12-04)
 
 
