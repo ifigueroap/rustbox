@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/ifigueroap/rustbox/compare/v0.15.7...v0.16.0) (2026-12-17)
+
+
+### Features
+
+* new open-box app icon ([#79](https://github.com/ifigueroap/rustbox/issues/79)) ([dd9b945](https://github.com/ifigueroap/rustbox/commit/dd9b94565e865f51ae923c990c9ae545d6443e3f))
+
 ## [0.15.7](https://github.com/ifigueroap/rustbox/compare/v0.15.6...v0.15.7) (2026-12-14)
 
 
