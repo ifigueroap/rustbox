@@ -159,11 +159,13 @@ PUPPETEER_CORE=/tmp/pptr/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer
 
 `puppeteer-core` is deliberately not a project dependency; it is only needed for that visual check.
 
-Regenerate the app icon from the source drawing:
+Regenerate the app icon from the SVG sources, `src-tauri/icons/icon.svg` (the master) and `src-tauri/icons/icon-small.svg` (a bolder variant used at 32 px and below, including the tray icon). This needs `rsvg-convert` and Pillow:
 
 ```bash
 python3 scripts/gen-icon.py
 npm run tauri icon src-tauri/app-icon.png
+rm -rf src-tauri/icons/android src-tauri/icons/ios
+python3 scripts/gen-icon.py --small-sizes
 ```
 
 ## Using the app
