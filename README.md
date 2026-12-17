@@ -159,11 +159,13 @@ PUPPETEER_CORE=/tmp/pptr/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer
 
 `puppeteer-core` is deliberately not a project dependency; it is only needed for that visual check.
 
-Regenerate the app icon from the source drawing:
+Regenerate the app icon from the SVG sources, `src-tauri/icons/icon.svg` (the master) and `src-tauri/icons/icon-small.svg` (a bolder variant used at 32 px and below, including the tray icon). This needs `rsvg-convert` and Pillow:
 
 ```bash
 python3 scripts/gen-icon.py
 npm run tauri icon src-tauri/app-icon.png
+rm -rf src-tauri/icons/android src-tauri/icons/ios
+python3 scripts/gen-icon.py --small-sizes
 ```
 
 ## Using the app
@@ -229,7 +231,7 @@ A service or workspace number past the end of the list does nothing. Find and zo
 
 ### Tray
 
-While Rustbox is running it keeps one tray icon, drawn from the app's 32×32 icon. A copper dot and a tooltip count appear when there are unread messages (hidden while Do not disturb is on, and always excluding services that a workspace's Do not disturb has silenced). Left-click toggles the same window: show and focus, or hide. The menu has **Show window**, **Hide window**, **Workspaces** with one **Do not disturb** item per workspace, the global **Do not disturb**, **Close window to tray**, **Settings…**, **Check for updates**, and **Quit**. **Settings…** shows the window and opens Settings. When a newer release is available the update item reads **Update available: vX.Y.Z** and opens the update dialog. **Check for updates** still runs a check, or opens that dialog when a release is already waiting. Closing the window hides it when that setting is on, which is the default, and does not itself destroy service webviews; the optional idle timer still applies to background services. **Quit** and Ctrl+Q (Command+Q on macOS) are what exit the process. Starting Rustbox again while it is hidden focuses the existing window instead of opening a second copy, so a restart does not add another tray icon. On a Linux desktop whose tray does not send an activate click, use **Show window**. On macOS the icon is in the menu bar. It stays the color mark, not a template image, so it does not take on the menu bar's light or dark style. Left-click still toggles the window and the menu is on right-click. Clicking the Dock icon while the window is hidden shows it again.
+While Rustbox is running it keeps one tray icon, drawn from the app's 32×32 icon. A teal dot with a light ring and a tooltip count appear when there are unread messages (hidden while Do not disturb is on, and always excluding services that a workspace's Do not disturb has silenced). Left-click toggles the same window: show and focus, or hide. The menu has **Show window**, **Hide window**, **Workspaces** with one **Do not disturb** item per workspace, the global **Do not disturb**, **Close window to tray**, **Settings…**, **Check for updates**, and **Quit**. **Settings…** shows the window and opens Settings. When a newer release is available the update item reads **Update available: vX.Y.Z** and opens the update dialog. **Check for updates** still runs a check, or opens that dialog when a release is already waiting. Closing the window hides it when that setting is on, which is the default, and does not itself destroy service webviews; the optional idle timer still applies to background services. **Quit** and Ctrl+Q (Command+Q on macOS) are what exit the process. Starting Rustbox again while it is hidden focuses the existing window instead of opening a second copy, so a restart does not add another tray icon. On a Linux desktop whose tray does not send an activate click, use **Show window**. On macOS the icon is in the menu bar. It stays the color mark, not a template image, so it does not take on the menu bar's light or dark style. Left-click still toggles the window and the menu is on right-click. Clicking the Dock icon while the window is hidden shows it again.
 
 ### Where data lives
 
