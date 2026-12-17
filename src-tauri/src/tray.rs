@@ -128,7 +128,7 @@ pub fn install(app: &AppHandle) -> Result<(), String> {
         .icon(icon)
         .menu(&menu)
         .show_menu_on_left_click(false);
-    // The menu-bar glyph is the color mark, including the copper unread dot.
+    // The menu-bar glyph is the color mark, including the teal unread dot.
     // A template image would keep only the alpha channel and drop that color.
     #[cfg(target_os = "macos")]
     let tray = tray.icon_as_template(false);
@@ -513,9 +513,9 @@ fn stamp_dot(rgba: &mut [u8], width: u32, height: u32) {
             let distance = (x - cx) * (x - cx) + (y - cy) * (y - cy);
             let index = ((y as u32 * width + x as u32) * 4) as usize;
             if distance <= radius * radius {
-                rgba[index..index + 4].copy_from_slice(&[0xE0, 0xA3, 0x6A, 255]);
+                rgba[index..index + 4].copy_from_slice(&[0x14, 0xB8, 0xA6, 255]);
             } else if distance <= outline * outline {
-                rgba[index..index + 4].copy_from_slice(&[0x1C, 0x14, 0x0C, 255]);
+                rgba[index..index + 4].copy_from_slice(&[0xFB, 0xF6, 0xF0, 255]);
             }
         }
     }
@@ -577,7 +577,7 @@ mod tests {
     }
 
     #[test]
-    fn unread_dot_paints_the_brand_copper() {
+    fn unread_dot_paints_teal_with_a_light_ring() {
         let (width, height, mut rgba) = decode_png(TRAY_PNG).unwrap();
         let before = rgba.clone();
         stamp_dot(&mut rgba, width, height);
@@ -585,6 +585,6 @@ mod tests {
         let cx = width as i32 - (width.min(height) as i32 / 6).max(3) - 1;
         let cy = height as i32 - (width.min(height) as i32 / 6).max(3) - 1;
         let index = ((cy as u32 * width + cx as u32) * 4) as usize;
-        assert_eq!(&rgba[index..index + 4], &[0xE0, 0xA3, 0x6A, 255]);
+        assert_eq!(&rgba[index..index + 4], &[0x14, 0xB8, 0xA6, 255]);
     }
 }
